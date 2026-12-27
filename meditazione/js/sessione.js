@@ -6,6 +6,8 @@ const attesa=()=>run&&!run.via?Math.max(0,run.pausa?run.att:run.da-Date.now()):0
 const ricorda=()=>scrivi('pp-corso',run&&{...run,ms:fatti(),visto:Date.now()});
 function audio(muto){const B=brani();if(run.o=='musica'&&!muto){const s=B[pref.b]||B[0];lista=s.bordone?[s]:[...B.slice(pref.b),...B.slice(0,pref.b)].filter(b=>!b.bordone)}else lista=[{muto:1}];iC=0;brano()}
 function mostraCtl(){S.classList.remove('quiete');clearTimeout(quieteT);if(run&&!run.pausa&&run.via)quieteT=setTimeout(()=>S.classList.add('quiete'),5000)}
+// Se iOS ha chiuso e riaperto la pagina, il suono riparte solo dopo un tocco.
+S.addEventListener('click',()=>{if(run&&!run.pausa&&run.zitta){run.zitta=false;campana.src=suono('muto');campana.play().catch(()=>{});audio(!run.via);sveglio();passo()}});
 S.addEventListener('pointerdown',mostraCtl);S.addEventListener('focusin',mostraCtl);
 function apri(){S.hidden=false;$('fine').hidden=true;S.classList.toggle('ferma',run.pausa);$('s-nome').textContent=run.o=='musica'?(brani()[pref.b]||brani()[0]).titolo:'Silenzio';$('s-modo').textContent='Piccolo protocollo n. '+(tutte().length+1);scenaS.misura();$('pausa').querySelector('use').setAttribute('href',run.pausa?'#i-play':'#i-pausa');$('pausa').setAttribute('aria-label',run.pausa?'Riprendi':'Pausa');mostraCtl();comandi();passo()}
 function via(){run.via=true;run.da=Math.min(run.da,Date.now());rintocco();if(run.o=='musica')audio();ricorda();mostraCtl()}
@@ -14,20 +16,20 @@ function comincia(min){run={o:pref.m,dur:min*60000,int:pref.i<min?pref.i*60000:0
 $('salta').onclick=()=>{if(run.pausa)riprendi();run.da=Date.now();via();passo()};
 function ferma(){if(!run||run.pausa)return;run.att=attesa();run.ms=fatti();run.pausa=true;musica.pause();campana.pause();dormi();ricorda();apri()}
 function riprendi(){if(!campana.src){campana.src=suono('muto');campana.play().catch(()=>{})} // dopo una riapertura iOS vuole un tocco anche per la campana
- run.da=Date.now()+(run.via?0:run.att||0);run.pausa=run.sosp=false;musica.src?musica.play().catch(()=>{}):audio(!run.via);sveglio();ricorda();apri()}
+ run.da=Date.now()+(run.via?0:run.att||0);run.pausa=run.sosp=run.zitta=false;musica.src?musica.play().catch(()=>{}):audio(!run.via);sveglio();ricorda();apri()}
 $('pausa').onclick=()=>run.pausa?riprendi():ferma();
 $('tempo').onclick=()=>{const c=S.classList.toggle('cela');$('tempo').setAttribute('aria-pressed',c);$('tempo').setAttribute('aria-label',c?'Mostra il tempo':'Nascondi il tempo')};
 $('esci').onclick=()=>{const prima=run.pausa;ferma();const m=Math.floor(fatti()/60000);let scelto=false;const f=g=>()=>{scelto=true;chiudi();g()};
  foglio('Terminare la sessione?',[el('p',m?`Hai meditato ${minuti(m)}. Puoi salvarli nel calendario.`:'Le sessioni sotto il minuto non vengono salvate.','t'),bott('Continua la sessione','primo',f(riprendi)),...(m?[bott('Termina e salva '+minuti(m),'secondo',f(()=>finisci(m)))]:[]),bott(m?'Elimina la sessione':'Esci','secondo rosso',f(()=>{spegni();S.hidden=true;tutto()}))],()=>{if(!scelto&&!prima&&run)riprendi()})};
 function spegni(){run=null;clearTimeout(quieteT);musica.pause();dormi();comandi();scrivi('pp-corso',null)}
-function finisci(m){m=m||Math.max(1,Math.round(run.dur/60000));const g=run.g,o=run.o,c=prossima(g);if(F.open){allaChiusura=null;chiudi()}spegni();rintocco();const T0=tutte().length+1;salva({t:Date.now(),g,m,o,c});const G=giorni(),f=fila(G);
- $('f-min').textContent=minuti(m)+(m==1?' completato':' completati');$('f-n').textContent='Piccolo protocollo n. '+T0;$('f-serie').textContent=sing(f,'giorno','giorni')+' di fila. '+sing(G.size,'giorno','giorni')+' in tutto.';settimana($('f-sett'),G);$('f-cit').replaceChildren(cartaCit(cit(c),'Citazione di oggi'));$('fine').hidden=false;S.hidden=true;$('fine').firstElementChild.scrollTop=0;scenaF.misura()}
+function finisci(m){m=m||Math.max(1,Math.round(run.dur/60000));const g=run.g,o=run.o,c=prossima(g);if(F.open){allaChiusura=null;chiudi()}spegni();rintocco();const T0=tutte().length+1;const id=salva({t:Date.now(),g,m,o,c});const G=giorni(),f=fila(G);
+ $('f-min').textContent=minuti(m)+(m==1?' completato':' completati');$('f-n').textContent='Piccolo protocollo n. '+T0;$('f-serie').textContent=sing(f,'giorno','giorni')+' di fila. '+sing(G.size,'giorno','giorni')+' in tutto.';settimana($('f-sett'),G);$('f-cit').replaceChildren(cartaCit(cit(c),'Citazione di oggi'));$('fine').hidden=false;S.hidden=true;$('fine').firstElementChild.scrollTop=0;scenaF.misura();return id}
 function passo(){if(!run||S.hidden)return;if(!run.via&&!run.pausa&&Date.now()>=run.da)via();const prep=!run.via,f=fatti();
- $('salta').hidden=!prep;$('resta').textContent=prep?Math.ceil(attesa()/1000):orologio(Math.max(0,Math.ceil((run.dur-f)/1000)));$('s-stato').textContent=run.pausa?(run.sosp?'Sessione in sospeso':'In pausa'):prep?run.riga||'Trova una posizione comoda.':'';
+ $('salta').hidden=!prep;$('resta').textContent=prep?Math.ceil(attesa()/1000):orologio(Math.max(0,Math.ceil((run.dur-f)/1000)));$('s-stato').textContent=run.pausa?(run.sosp?'Sessione in sospeso':'In pausa'):prep?run.riga||'Trova una posizione comoda.':run.zitta?'Tocca lo schermo per riattivare il suono.':'';
  
  if(run.pausa)return;if(f>=run.dur)return finisci();
  if(run.int&&run.via){const k=Math.floor(f/run.int);if(k>(run.k||0)){run.k=k;if(f%run.int<3000&&run.dur-f>5000)rintocco()}}
- if(Date.now()-ultimoS>5000){ultimoS=Date.now();ricorda()}}
+ if(Date.now()-ultimoS>5000){ultimoS=Date.now();ricorda();sveglio()}}
 let giornoVisto=oggi();setInterval(()=>{passo();if(giornoVisto!=oggi()){giornoVisto=oggi();if(!F.open)tutto()}},250);musica.ontimeupdate=passo;
 $('f-ok').onclick=()=>{campana.pause();$('fine').hidden=true;vai('oggi')};
 

@@ -20,7 +20,14 @@ function brano(){if(url)URL.revokeObjectURL(url);url=null;const b=lista[iC%lista
   avviso('L’audio non parte. La sessione continua in silenzio.')})}
 musica.onended=()=>{iC++;rotti=0;if(run&&!run.pausa)brano()};
 const rintocco=()=>{campana.src=suono('campana');campana.play().catch(()=>{})};
-let veglia;const sveglio=async()=>{try{const v=await navigator.wakeLock?.request('screen');if(!run||run.pausa)v?.release();else{veglia?.release?.().catch(()=>{});veglia=v}}catch{}},dormi=()=>{veglia?.release?.().catch(()=>{});veglia=null};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){passo();if(run&&!run.pausa){sveglio();if(musica.paused&&musica.src)musica.play().catch(()=>{})}manda();tutto()}}); // una telefonata ferma la musica: al ritorno riparte
-// Comandi sulla schermata di blocco e sulle cuffie.
-function comandi(){const m=navigator.mediaSession;if(!m)return;try{m.metadata=run?new MediaMetadata({title:'Meditazione',artist:'Maieutical Labs'}):null;m.playbackState=run?run.pausa?'paused':'playing':'none';m.setActionHandler('play',run?()=>run?.pausa&&riprendi():null);m.setActionHandler('pause',run?()=>ferma():null)}catch{}}
+// Schermo acceso durante la sessione. Se il telefono nega il blocco (o lo toglie) si richiede ogni 5 secondi; intanto un filmato nero e muto fa lo stesso lavoro.
+let veglia=null,chiede=false,film=null,detto=false;
+(async()=>{try{const v=document.createElement('video');v.src=URL.createObjectURL(await(await fetch('img/veglia.mp4')).blob());v.loop=v.playsInline=true;v.setAttribute('playsinline','');film=v}catch{}})();
+const proietta=()=>film?film.paused?film.play():Promise.resolve():Promise.reject();
+async function sveglio(){if(!run||run.pausa||document.hidden||chiede||veglia&&!veglia.released)return;chiede=true;
+ try{if(!navigator.wakeLock)throw 0;const v=await navigator.wakeLock.request('screen');if(!run||run.pausa)v.release().catch(()=>{});else{veglia=v;film?.pause()}}
+ catch{await proietta().catch(()=>{if(run&&!run.pausa&&!document.hidden&&!detto){detto=true;avviso('Non riesco a tenere acceso lo schermo. Il timer continua anche se si blocca.')}});if(!run||run.pausa)film?.pause()}chiede=false}
+const dormi=()=>{veglia?.release?.().catch(()=>{});veglia=null;film?.pause()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(run)ricorda();return}passo();if(run&&!run.pausa){sveglio();if(musica.paused&&musica.src)musica.play().catch(()=>{})}manda();tutto()}); // una telefonata ferma la musica: al ritorno riparte
+// Schermata di blocco e cuffie: il timer si mette in pausa solo dall'app, mai da lì, perché iOS può mandare quel comando da solo quando si blocca.
+function comandi(){const m=navigator.mediaSession;if(!m)return;try{m.metadata=run?new MediaMetadata({title:'Meditazione',artist:'Maieutical Labs'}):null;m.playbackState=run?run.pausa?'paused':'playing':'none';m.setActionHandler('play',run?()=>{if(run&&!run.pausa)musica.play().catch(()=>{})}:null);m.setActionHandler('pause',run?()=>{}:null)}catch{}}
