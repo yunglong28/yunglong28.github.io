@@ -3,7 +3,8 @@
 <title>Piccoli protocolli</title>
 <meta name="claude:search" content="App di meditazione per il telefono, in italiano, con il marchio Maieutical Labs. Una schermata di benvenuto spiega a chi arriva come funziona. Timer con durata regolabile, silenzio o musica, preparazione e campana intermedia; progressi con calendario, serie di giorni, minuti e storico; una citazione spirituale nuova per ogni giorno di pratica. Un acefalo d’oro respira davanti al sole che tramonta. Simile a Balance o Insight Timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#141510">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Protocolli">
@@ -28,7 +29,7 @@
 </defs></svg>
 
 <main id="oggi">
- <header class="cielo"><canvas id="cielo" role="img" aria-label="L'acefalo d'oro seduto davanti al sole che tramonta"></canvas><div class="alto"><button id="marchio" aria-label="Chi è Maieutical Labs"><img src="img/scritta.png" alt=""></button><button class="pill" id="serie"><svg><use href="#i-serie"/></svg><span></span></button></div><h1>Medita</h1><p id="data"></p></header>
+ <header class="cielo"><canvas id="cielo" role="img" aria-label="L'acefalo d'oro seduto davanti al sole che tramonta"></canvas><div class="alto"><button id="marchio" aria-label="Chi è Maieutical Labs"><img src="img/scritta.webp" alt=""></button><button class="pill" id="serie"><svg><use href="#i-serie"/></svg><span></span></button></div><h1>Medita</h1><p id="data"></p></header>
  <section class="card sett" id="settimana" aria-label="Questa settimana"></section>
  <section class="card timer" aria-label="Nuova sessione">
   <div class="seg" id="modo"><button data-m="silenzio">Silenzio</button><button data-m="musica">Musica</button></div>
@@ -70,7 +71,7 @@
 
 <div id="ciao" hidden>
  <canvas id="alba" role="img" aria-label="Una figura d'oro senza testa, seduta davanti al sole che tramonta"></canvas>
- <img src="img/scritta.png" alt="Maieutical Labs">
+ <img src="img/scritta.webp" alt="Maieutical Labs">
  <div class="ciao"><h1>Un timer per meditare</h1><p>Scegli quanto stare, in silenzio o con la musica. Quando il sole è sceso, hai finito.</p><p>Ogni giorno in cui mediti ricevi una frase, dal Buddha a Simone Weil.</p><button class="primo" id="prova3">Prova 3 minuti</button><button class="testo" id="entra">Scelgo io il tempo</button></div>
 </div>
 
@@ -88,5 +89,5 @@
 <script src="js/viste.js"></script>
 <script src="js/sessione.js"></script>
 <script src="js/avvio.js"></script>
-<script>navigator.serviceWorker?.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+<script src="js/sito.js"></script>
 </body></html>

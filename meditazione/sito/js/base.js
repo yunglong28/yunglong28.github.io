@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const ico=n=>{const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),u=document.createElementNS(N,'use');u.setAttribute('href','#i-'+n);s.append(u);return s};
 const bott=(t,c,f)=>{const b=el('button',t,c);b.onclick=f;return b};
-const leggi=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const leggi=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const due=n=>String(n).padStart(2,'0'),gg=d=>`${d.getFullYear()}-${due(d.getMonth()+1)}-${due(d.getDate())}`,oggi=()=>gg(new Date()),data=s=>{const[a,m,g]=s.split('-');return new Date(a,m-1,g,12)};
 const sposta=(s,n)=>{const d=data(s);d.setDate(d.getDate()+n);return gg(d)},lungo=s=>{const t=data(s).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
 const TAU=Math.PI*2,INIZ=['L','M','M','G','V','S','D'],somma=R=>R.reduce((s,r)=>s+r.m,0);

@@ -6,6 +6,7 @@ function settimana(box,G,tocca){const o=oggi(),lun=sposta(o,-((data(o).getDay()+
 
 // ---- viste
 let vista='oggi',pref={m:'silenzio',d:10,b:0,i:0,prep:10,...leggi('pp-pref',{})};
+if(!(pref.d>=1&&pref.d<=120))pref.d=10;if(!(pref.prep>=0&&pref.prep<=60))pref.prep=10;if(!(pref.i>=0))pref.i=0;if(!(pref.b>=0))pref.b=0;if(pref.m!='musica')pref.m='silenzio';
 const tienipref=()=>{scrivi('pp-pref',pref);vOggi()};
 const PREP=s=>s?s+' secondi':'Nessuna',CAMP=i=>i?'Ogni '+minuti(i):'Mai';
 function vOggi(){const G=giorni(),f=fila(G),h=avute();$('data').textContent='Piccolo protocollo n. '+(tutte().length+1)+', '+lungo(oggi()).toLowerCase();$('serie').hidden=!f;$('serie').lastElementChild.textContent=f;$('serie').setAttribute('aria-label',sing(f,'giorno','giorni')+' di fila. Apri i progressi');settimana($('settimana'),G,true);
