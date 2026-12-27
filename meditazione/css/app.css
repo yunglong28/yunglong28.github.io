@@ -133,3 +133,8 @@ h3{font:400 19px/1.2 var(--titoli);color:var(--t1);padding:6px 4px 0}
 body:has(#sess:not([hidden]),#fine:not([hidden]),#ciao:not([hidden])) :is(main,nav){visibility:hidden}
 /* telefono di traverso: nel benvenuto non c'è posto per la scena, il testo viene prima */
 @media(max-height:480px){#alba{display:none}#ciao>img{margin-top:calc(28px + var(--sopra))}}
+
+/* sessioni e minuti */
+.totali{display:grid;grid-template-columns:repeat(3,1fr);width:100%;padding:12px 8px;font-size:13px;color:var(--t2);text-align:center}.totali b{display:block;font:400 26px/1.15 var(--titoli);color:var(--oro)}.totali span+span{border-left:2px dotted var(--linea)}
+.sett .si i{font-weight:600}#f-serie{white-space:pre-line}
+.griglia small{position:absolute;right:calc(50% - 22px);top:0;min-width:18px;padding:0 3px;border-radius:9px;background:var(--bg);color:var(--oro);font-size:11px;line-height:17px;font-weight:600}
