@@ -1,0 +1,22 @@
+// I fogli che salgono dal basso: opzioni, citazione, giorno, aggiunta.
+const F=$('foglio');let allaChiusura=null;
+function foglio(t,c,dopo){F.querySelector('h2').textContent=t;$('corpo').replaceChildren(...c);allaChiusura=dopo||null;if(!F.open)F.showModal();F.scrollTop=0}
+const chiudi=()=>F.close();F.querySelector('.testa button').onclick=chiudi;F.onclick=e=>{const r=F.getBoundingClientRect();if(e.target==F&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))chiudi()};
+F.addEventListener('close',()=>{const f=allaChiusura;allaChiusura=null;f?.()});
+function scelte(L,ora,f){const c=el('div',null,'righe');c.setAttribute('role','radiogroup');c.append(...L.map(([v,t])=>{const b=bott(null,'',()=>{f(v);chiudi()});b.setAttribute('role','radio');b.setAttribute('aria-checked',v===ora);b.append(el('span',t),ico('ok'));return b}));return c}
+$('r-campana').onclick=()=>foglio('Campana intermedia',[el('p','Un rintocco durante la sessione, per tornare presente.','t'),scelte([0,1,2,5,10,15].filter(i=>i<pref.d).map(i=>[i,CAMP(i)]),pref.i<pref.d?pref.i:0,i=>{pref.i=i;tienipref()})]);
+$('r-prep').onclick=()=>foglio('Preparazione',[el('p','Il tempo per sistemarti prima della prima campana.','t'),scelte([0,5,10,20,30,60].map(s=>[s,PREP(s)]),pref.prep,s=>{pref.prep=s;tienipref()})]);
+function fBrani(){const B=brani();if(!B[pref.b])pref.b=0;const c=scelte(B.map((b,i)=>[i,b.titolo]),pref.b,i=>{pref.b=i;tienipref()});B.forEach((b,i)=>{if(!b.blob)return;const r=c.children[i],d=el('div',null,'con');r.replaceWith(d);d.append(r,bott('Rimuovi','',async()=>{try{if(b.id!=null)await op('readwrite',o=>o.delete(b.id))}catch{}mie=mie.filter(m=>m!=b);pref.b=0;tienipref();fBrani()}))});
+ foglio('Brano',[c,bott('Aggiungi dal telefono','secondo',()=>$('file').click()),el('p','I brani che aggiungi restano su questo dispositivo.','t')])}
+$('r-suono').onclick=fBrani;
+$('file').onchange=async e=>{const L=[...e.target.files];e.target.value='';let perse=0;for(const f of L){const r={titolo:f.name.replace(/\.[^.]+$/,''),blob:f};try{r.id=await op('readwrite',c=>c.add({titolo:r.titolo,blob:f}))}catch{perse++}mie.push(r)}if(L.length){pref.b=BRANI.length+mie.length-L.length;tienipref();fBrani()}if(perse)avviso('Il dispositivo non conserva i brani: funzionano finché l’app resta aperta.')};
+function fCit(c){const d=el('div',null,'cit grande');d.append(el('q',c.t),el('b',c.a),el('p',c.o),el('p',c.tr));const a=el('a','Apri la fonte','secondo');a.href=c.fonte;a.target='_blank';a.rel='noopener';foglio('Citazione',[d,bott('Copia il testo','primo',async()=>{try{await navigator.clipboard.writeText(`«${c.t}» ${c.a}, ${c.o}`);chiudi();avviso('Citazione copiata.')}catch{avviso('Copia non riuscita su questo dispositivo.')}}),a])}
+function fGiorno(s){const R=giorni().get(s)||[],P=[];if(R.length){const c=el('div',null,'righe');for(const r of R){const d=rigaSess(r);d.firstChild.onclick=null;d.firstChild.disabled=true;d.append(bott('Elimina','',()=>{const{id,...x}=r;togli(id);chiudi();avviso('Sessione eliminata.',()=>salva(x))}));c.append(d)}P.push(c);const q=cit(R.find(r=>cit(r.c))?.c);if(q)P.push(cartaCit(q))}else P.push(el('p','Nessuna sessione in questo giorno.','t'));P.push(bott('Aggiungi una sessione','secondo',()=>fAgg(s)));foglio(lungo(s),P)}
+function fAgg(s){const c=el('div',null,'campi'),campo=(t,i)=>{const l=el('label',t);l.append(i);c.append(l);return i},g=campo('Giorno',el('input')),m=campo('Minuti',el('input'));g.type='date';g.id='agg-giorno';g.max=oggi();g.value=s;m.type='number';m.id='agg-minuti';m.inputMode='numeric';m.min=1;m.max=600;m.value=pref.d;
+ foglio('Aggiungi una sessione',[el('p','Per una meditazione fatta senza l’app.','t'),c,bott('Aggiungi','primo',()=>{const n=Math.round(+m.value);if(!g.value||g.value>oggi())return avviso('Scegli un giorno fino a oggi.');if(!(n>0&&n<=600))return avviso('Scrivi un numero di minuti da 1 a 600.');salva({t:Date.now(),g:g.value,m:n,o:'mano',c:prossima(g.value)});chiudi();avviso('Sessione aggiunta.')})])}
+$('aggiungi').onclick=()=>fAgg(oggi());
+
+$('copia').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importa(f)};
+
+function fChi(){const o=el('ol',null,'manifesto');o.append(...MANIFESTO.map(p=>el('li',p)));foglio('Maieutical Labs',[el('p','Questa app è un piccolo protocollo: una pratica breve, da ripetere. La figura d’oro è l’acefalo. Non ha testa, e porta una spirale nel ventre.','t'),el('h3','Manifesto'),o,el('p',CHIUSA,'chiusa')])}
+$('marchio').onclick=$('r-chi').onclick=fChi;

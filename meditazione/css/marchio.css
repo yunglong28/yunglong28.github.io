@@ -1,0 +1,5 @@
+/* Il marchio: colori, caratteri, perle e puntini d'oro. Si carica prima di app.css, che usa queste variabili. */
+:root{color-scheme:dark;--bg:#141510;--c1:#1e1f18;--c2:#2d2e24;--linea:#e8c55f40;--t1:#f3ecd6;--t2:#b0aa92;--oro:#e8c55f;--suoro:#1a1608;--rosso:#ff9a80;
+--titoli:Redaction,Georgia,serif;--testo:"Encode Sans Semi Expanded",-apple-system,sans-serif;
+--perla:radial-gradient(circle at 34% 28%,#fff6cf,#efcb63 38%,#b98228 84%,#8a5a1c);
+--pad:max(16px,calc(50vw - 232px));--esce:cubic-bezier(.23,1,.32,1);--foglio:cubic-bezier(.32,.72,0,1);--sotto:env(safe-area-inset-bottom,0px);--sopra:env(safe-area-inset-top,0px)}
